@@ -6,7 +6,7 @@
   var F = window.FLER;
   var P = { kotte: '#A9703F', kotteMörk: '#7E4B27', accent: '#1F5F8B' };
 
-  var S = { niva: 1, idx: 0, stjarnor: [0, 0, 0], ljud: true, last: false, forsok: 0, nivaKlar: false };
+  var S = { niva: 1, idx: 0, stjarnor: [0, 0, 0], ljud: true, last: false, forsok: 0, nivaKlar: false, tur: 0 };
 
   var el = {
     start: document.getElementById('startskarm'),
@@ -110,7 +110,7 @@
 
   function ritaUppgift() {
     var u = uppgift();
-    S.forsok = 0; S.last = false;
+    S.forsok = 0; S.last = false; S.tur++;
     visaFraga(u);
     ritaHud();
     el.faltRad.className = u.antal.length === 3 ? 'tre' : '';
@@ -159,7 +159,11 @@
       skriv(rad, 'ok');
       tala(rad);
       try { window.skolappar && window.skolappar.event('round_done', Math.round(100 * (S.idx + 1) / F.NIVA[S.niva].length)); } catch (e) {}
-      setTimeout(nasta, 1800);
+      /* vidare först när rösten har läst klart – och bara om barnet är kvar på samma uppgift */
+      var tur = S.tur;
+      setTimeout(function () {
+        window.__rostNar(function () { if (tur === S.tur && S.last && !S.nivaKlar && !el.spel.hidden) nasta(); });
+      }, 1800);
     } else {
       S.forsok++;
       knapp.classList.add('fel');
